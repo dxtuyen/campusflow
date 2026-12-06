@@ -82,7 +82,6 @@ def validate_schedule(
     rooms: tuple[Room, ...],
     config: ScheduleConfig,
 ) -> list[str]:
-    """Verify H1–H6 independently, including missing/unknown/duplicate records."""
     errors = []
     class_map = {c.class_id: c for c in classes}
     room_map = {r.room_id: r for r in rooms}
