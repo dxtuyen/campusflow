@@ -35,7 +35,6 @@ DEMO_CASES = (
 )
 
 
-
 def run_experiments(time_limit_seconds=10.0, cases=DEMO_CASES) -> dict:
     rows = []
     for case in cases:
@@ -74,7 +73,12 @@ def run_experiments(time_limit_seconds=10.0, cases=DEMO_CASES) -> dict:
 
 def write_results(report: dict, output: Path) -> None:
     output.mkdir(parents=True, exist_ok=True)
-    (output / "experiments.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    # Always write UTF-8 explicitly: Windows defaults to cp1252, which cannot
+    # encode Vietnamese text (ensure_ascii=False keeps it as-is).
+    (output / "experiments.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
     fields = [key for key in report["rows"][0] if key not in ("assignments", "warnings")] if report["rows"] else ["case_id", "algorithm", "status"]
     with (output / "experiments.csv").open("w", encoding="utf-8-sig", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
